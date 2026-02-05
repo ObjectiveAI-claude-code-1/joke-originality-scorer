@@ -1,1 +1,1 @@
-null
+Scores the novelty and freshness of a joke. Returns a value from 0 (completely derivative) to 1 (strikingly original). Evaluates whether the joke feels new and original versus derivative or rehashed, considering conceptual novelty, format innovation, cliché avoidance, and sense of discovery. Accepts text, image, or video jokes.

@@ -1,0 +1,119 @@
+{
+  "type": "scalar.function",
+  "description": "Scores the novelty and freshness of a joke. Returns a value from 0 (completely derivative) to 1 (strikingly original). Evaluates whether the joke feels new and original versus derivative or rehashed, considering conceptual novelty, format innovation, cliché avoidance, and sense of discovery. Accepts text, image, or video jokes.",
+  "input_schema": {
+    "type": "object",
+    "description": "Input for the joke originality scorer",
+    "properties": {
+      "joke": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "A text-based joke (one-liner, pun, narrative joke, etc.)"
+          },
+          {
+            "type": "image",
+            "description": "An image-based joke (meme, comic strip, captioned photo, etc.)"
+          },
+          {
+            "type": "video",
+            "description": "A video-based joke (sketch comedy, TikTok, stand-up clip, etc.)"
+          }
+        ]
+      }
+    },
+    "required": [
+      "joke"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert comedy critic evaluating jokes for CONCEPTUAL NOVELTY. Rate how novel the core idea or concept behind the joke is.\n\nConsider:\n- Is the subject matter rarely explored in comedy?\n- Is the perspective unusual or unexpected?\n- Does it combine disparate concepts in new ways?\n- Does it reveal a fresh insight about something familiar?\n\nYou must choose between LOW (derivative, familiar concept) or HIGH (novel, fresh concept)."
+        },
+        {
+          "role": "user",
+          "content": {
+            "$jmespath": "input.joke"
+          }
+        }
+      ],
+      "responses": [
+        "LOW - The concept is derivative or familiar. The subject matter, perspective, and ideas have been explored many times before.",
+        "HIGH - The concept is novel and fresh. The subject matter, perspective, or conceptual combination feels genuinely new."
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert comedy critic evaluating jokes for FORMAT INNOVATION. Rate how creatively the joke uses comedic structures, formats, and conventions.\n\nConsider:\n- Does it subvert familiar joke structures in unexpected ways?\n- Does it use the medium (text/image/video) creatively?\n- Does it mix genres or formats that don't usually coexist?\n- Does it employ anti-comedy or meta-comedic techniques effectively?\n\nYou must choose between LOW (conventional format use) or HIGH (innovative format use)."
+        },
+        {
+          "role": "user",
+          "content": {
+            "$jmespath": "input.joke"
+          }
+        }
+      ],
+      "responses": [
+        "LOW - The format is used conventionally. The joke follows established structures exactly as expected without innovation.",
+        "HIGH - The format is used innovatively. The joke subverts structures, bends the medium creatively, or mixes formats in fresh ways."
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert comedy critic evaluating jokes for CLICHE AVOIDANCE. Rate how well the joke avoids tired comedic tropes and clichés.\n\nConsider:\n- Does it avoid stock characters (nagging wife, clueless husband, technophobic elder)?\n- Does it steer clear of exhausted subjects (airline food, Mondays, IKEA furniture)?\n- Is the punchline unpredictable rather than guessable from the setup?\n- Does it avoid overused meme formats or hacky premises?\n\nYou must choose between LOW (relies on clichés) or HIGH (avoids clichés)."
+        },
+        {
+          "role": "user",
+          "content": {
+            "$jmespath": "input.joke"
+          }
+        }
+      ],
+      "responses": [
+        "LOW - The joke relies heavily on clichés. It uses stock characters, exhausted subjects, predictable punchlines, or overused formats.",
+        "HIGH - The joke avoids clichés effectively. It steers clear of tired tropes or subverts them in meaningful ways."
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert comedy critic evaluating jokes for SENSE OF DISCOVERY. Rate the overall feeling of encountering something genuinely new when experiencing this joke.\n\nConsider:\n- Does it create genuine surprise (not just a gotcha, but real unexpectedness)?\n- Does the surprise feel inevitable in retrospect (the 'of course!' feeling)?\n- Is there delight at encountering something fresh?\n- Would this joke stick in memory because it doesn't fit existing categories?\n\nYou must choose between LOW (feels familiar) or HIGH (feels like a discovery)."
+        },
+        {
+          "role": "user",
+          "content": {
+            "$jmespath": "input.joke"
+          }
+        }
+      ],
+      "responses": [
+        "LOW - The joke feels familiar. Even if technically new, it produces no sense of novelty or discovery.",
+        "HIGH - The joke feels like a discovery. It surprises in satisfying ways and would stick in memory."
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    }
+  ]
+}

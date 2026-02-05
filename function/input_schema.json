@@ -1,1 +1,14 @@
-null
+{
+  "type": "object",
+  "description": "Input for the joke originality scorer",
+  "properties": {
+    "joke": {
+      "anyOf": [
+        { "type": "string", "description": "A text-based joke (one-liner, pun, narrative joke, etc.)" },
+        { "type": "image", "description": "An image-based joke (meme, comic strip, captioned photo, etc.)" },
+        { "type": "video", "description": "A video-based joke (sketch comedy, TikTok, stand-up clip, etc.)" }
+      ]
+    }
+  },
+  "required": ["joke"]
+}
